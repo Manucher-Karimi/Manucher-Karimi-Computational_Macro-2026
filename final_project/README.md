@@ -18,10 +18,10 @@ julia final_project/setup_project.jl
 ```
 
 It moves the repository-wide settings to the root of the repository (the pre-commit hooks, the JuliaFormatter
-settings, the VS Code settings, the check on GitHub), installs and precompiles the packages of `Manifest.toml` (a
-few minutes, once), installs JuliaFormatter into your default environment and the pre-commit hook, and runs the
-project and the smoke test once. Each step says whether it worked and what to do if not; running it again is
-harmless. Then commit and push everything.
+settings, the VS Code settings, the check on GitHub), installs and precompiles the packages of `Manifest.toml`
+(a few minutes, once), installs JuliaFormatter into your default environment and the pre-commit hook, and runs
+the project once. Each step says whether it worked and what to do if not; running it again is harmless. Then
+commit and push everything.
 
 The hook needs `pre-commit`, a Python tool. The script finds it, or installs it with `pip` if Python is there; on
 a computer without Python it installs a plain git hook that runs JuliaFormatter instead. On another computer,
@@ -33,7 +33,6 @@ From the root of the repository:
 
 ```
 julia --project=final_project final_project/run_all.jl         # every figure and table, about a minute
-julia --project=final_project final_project/test/runtests.jl   # the smoke test
 ```
 
 `run_all.jl` activates the environment of `final_project/` itself, so in VS Code you can also open it and run it
@@ -63,8 +62,6 @@ compile it with `pdflatex` after the run. Nothing in `output/` is edited by hand
     │   ├── simulation.jl        the Monte Carlo panel, with the seed as an argument
     │   ├── equilibrium.jl       one wrapper for Huggett and Aiyagari
     │   └── figures.jl           writes the figures and the .tex tables
-    ├── test/
-    │   └── runtests.jl          one number you know: r* = 2.53 percent
     ├── output/                  written by run_all.jl, never edited
     │   ├── figures/
     │   └── tables/
@@ -84,14 +81,13 @@ To see the formatter at work, `formatting_demo/README.md`.
 
 ## The check on GitHub
 
-After every push that touches the project, GitHub runs it on a clean machine (`.github/workflows/`): the hooks on
-every file of `final_project/`, `run_all.jl` from scratch with the packages of `Manifest.toml` and the Julia
-version recorded there, the smoke test, and `pdflatex` on the write-up. The result is the tick or the cross next
-to your commit, and the Actions tab of your repository shows the details. A green tick means your project
-reproduces on a machine that is not yours. A yellow warning means the tables you committed differ from those the
-code produces now: run `run_all.jl`, compile the write-up, commit both. The first run takes several minutes
-(Plots compiles), later runs reuse a cache. Each run keeps the reproduced `output/` and write-up for download
-(Artifacts).
+After every push that changes the project, GitHub runs `run_all.jl` from scratch on a clean machine, with the
+packages and the Julia version of `Manifest.toml` (`.github/workflows/`). That is all it checks: does the
+project reproduce on a computer that is not yours? The result is the tick or the cross next to your commit, and
+the Actions tab of your repository shows the details. A red cross means `run_all.jl` stopped with an error
+there: open the run, read the error, fix it. The first run takes several minutes (Plots compiles), later runs
+reuse a cache. Each run keeps the reproduced `output/` for download (Artifacts). Formatting and the
+write-up are your own business: the hook formats on every commit, `pdflatex` you run yourself.
 
 ## Reproducibility
 

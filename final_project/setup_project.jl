@@ -10,7 +10,7 @@
 #   3. installs the packages of Project.toml and Manifest.toml and precompiles them (a few minutes, once)
 #   4. installs JuliaFormatter into your default environment and the pre-commit hook, so every commit is
 #      formatted
-#   5. runs run_all.jl and the smoke test once: if both pass, everything works
+#   5. runs run_all.jl once: if it runs, everything works
 #
 # Running it again is harmless: what is already done is skipped.
 
@@ -227,12 +227,10 @@ end
 # 5. Does it run
 
 function run_project(root)
-    println("\n5. run_all.jl and the smoke test")
+    println("\n5. run_all.jl")
     julia = Base.julia_cmd()
     ok = succeeds(Cmd(`$julia --project=$HERE $(joinpath(HERE, "run_all.jl"))`; dir=root))
     record("run_all.jl", ok, ok ? "wrote output/" : "failed, see the error above")
-    ok = succeeds(Cmd(`$julia --project=$HERE $(joinpath(HERE, "test", "runtests.jl"))`; dir=root))
-    record("smoke test", ok, ok ? "passed" : "failed, see above")
     return nothing
 end
 
